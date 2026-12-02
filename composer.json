@@ -43,6 +43,11 @@
       "Circlical\\TailwindForms\\": "src/"
     }
   },
+  "autoload-dev": {
+    "psr-4": {
+      "Circlical\\TailwindFormsTest\\": "test/"
+    }
+  },
   "config": {
     "allow-plugins": {
       "dealerdirect/phpcodesniffer-composer-installer": true
