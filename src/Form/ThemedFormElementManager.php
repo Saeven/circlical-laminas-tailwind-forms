@@ -19,7 +19,9 @@ class ThemedFormElementManager extends FormElementManager
     public function __construct($configInstanceOrParentLocator = null, array $config = [])
     {
         parent::__construct($configInstanceOrParentLocator, $config);
-        $config = $configInstanceOrParentLocator->get('config');
+        $config = $configInstanceOrParentLocator instanceof ContainerInterface && $configInstanceOrParentLocator->has('config')
+            ? $configInstanceOrParentLocator->get('config')
+            : [];
         $this->formThemes = $config['circlical']['tailwindcss']['form_themes'] ?? [];
     }
 

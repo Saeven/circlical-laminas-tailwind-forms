@@ -78,7 +78,7 @@ class Bootstrap
     }
 }
 
-error_reporting(E_ALL | E_STRICT);
+error_reporting(E_ALL);
 
 // Composer autoloading
 if (!file_exists($sComposerAutoloadPath = __DIR__ . '/../vendor/autoload.php')) {

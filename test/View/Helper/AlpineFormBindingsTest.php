@@ -144,5 +144,15 @@ class AlpineFormBindingsTest extends TestCase
 
         self::assertStringMatchesFormatFile(__DIR__ . '/_templates/alpine_form_binding_no_data.txt', $markup);
     }
-}
 
+    public function testSkipsFieldsetsAndCollections()
+    {
+        $this->form->add(new Element\Text('email'));
+        $this->form->add(new \Laminas\Form\Fieldset('address'));
+        $this->form->add(new Element\Collection('items'));
+
+        $markup = $this->helper->__invoke($this->form);
+
+        self::assertSame('"data":{"email":""},"errors":{"email":[]},', $markup);
+    }
+}

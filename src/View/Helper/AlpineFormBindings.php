@@ -26,11 +26,8 @@ class AlpineFormBindings extends AbstractHelper
         $errors = [];
         $data = [];
         foreach ($form->getIterator() as $name => $elementOrFieldset) {
+            // Collections are fieldsets, so they are skipped here as well
             if ($elementOrFieldset instanceof FieldsetInterface) {
-                continue;
-            }
-
-            if ($elementOrFieldset instanceof Element\Collection) {
                 continue;
             }
 

@@ -7,6 +7,7 @@ namespace Circlical\TailwindForms\Form\View\Helper;
 use Circlical\TailwindForms\Form\Form;
 use Laminas\Form\Element\Select as SelectElement;
 use Laminas\Form\ElementInterface;
+use Laminas\Form\Exception;
 
 use function array_key_exists;
 use function is_string;
@@ -74,6 +75,9 @@ class FormSelect extends \Laminas\Form\View\Helper\FormSelect
         return '';
     }
 
+    /**
+     * @param mixed $value
+     */
     private function renderSelect(SelectElement $element, array $attributes, array $options, $value): string
     {
         $selectModel = $element->getOption(Form::OPTION_ELEMENT_X_SELECT_MODEL_NAME);
