@@ -22,25 +22,30 @@
   "minimum-stability": "dev",
   "prefer-stable": true,
   "require": {
-    "php": "^7.4 | >=8",
-    "laminas/laminas-servicemanager": "*",
-    "laminas/laminas-form": "*",
-    "laminas/laminas-config": "*",
-    "laminas/laminas-i18n": "*",
-    "laminas/laminas-view": "*",
-    "laminas/laminas-modulemanager": "*",
-    "laminas/laminas-escaper": "*",
-    "laminas/laminas-eventmanager": "*",
-    "laminas/laminas-mvc": "*"
+    "php": "^7.4 || ~8.0.0 || ~8.1.0 || ~8.2.0 || ~8.3.0 || ~8.4.0",
+    "laminas/laminas-servicemanager": "^3.17",
+    "laminas/laminas-form": "^3.4.1",
+    "laminas/laminas-config": "^3.7",
+    "laminas/laminas-i18n": "^2.17",
+    "laminas/laminas-view": "^2.23",
+    "laminas/laminas-modulemanager": "^2.12",
+    "laminas/laminas-escaper": "^2.12",
+    "laminas/laminas-eventmanager": "^3.5",
+    "laminas/laminas-mvc": "^3.3.5"
   },
   "require-dev": {
     "phpspec/prophecy-phpunit": "^2.0",
-    "phpunit/phpunit": "^9.4.2",
+    "phpunit/phpunit": "^9.6",
     "laminas/laminas-coding-standard": "^2.3.0"
   },
   "autoload": {
     "psr-4": {
       "Circlical\\TailwindForms\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Circlical\\TailwindFormsTest\\": "test/"
     }
   },
   "config": {
@@ -55,6 +60,7 @@
     ],
     "cs": "mkdir -p tmp && vendor/bin/phpcs",
     "test": "vendor/bin/phpunit",
-    "debug": "php -dxdebug.mode=debug -dxdebug.client_host=127.0.0.1 -dxdebug.client_port=9003 -dxdebug.start_with_request=yes ./vendor/bin/phpunit"
+    "debug": "php -dxdebug.mode=debug -dxdebug.client_host=127.0.0.1 -dxdebug.client_port=9003 -dxdebug.start_with_request=yes ./vendor/bin/phpunit",
+    "test-coverage": "XDEBUG_MODE=coverage vendor/bin/phpunit --coverage-clover build/coverage/clover.xml --coverage-text && php .github/scripts/coverage-check.php build/coverage/clover.xml 100"
   }
 }

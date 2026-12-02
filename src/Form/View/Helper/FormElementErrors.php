@@ -6,17 +6,10 @@ namespace Circlical\TailwindForms\Form\View\Helper;
 
 use Circlical\TailwindForms\Form\Form;
 use Laminas\Form\ElementInterface;
-use Laminas\Form\Exception\DomainException;
-use Traversable;
 
 use function array_map;
 use function array_walk_recursive;
-use function get_class;
-use function gettype;
 use function implode;
-use function is_array;
-use function is_object;
-use function iterator_to_array;
 use function sprintf;
 
 class FormElementErrors extends \Laminas\Form\View\Helper\FormElementErrors
@@ -29,16 +22,6 @@ class FormElementErrors extends \Laminas\Form\View\Helper\FormElementErrors
     public function render(ElementInterface $element, array $attributes = []): string
     {
         $messages = $element->getMessages();
-        if ($messages instanceof Traversable) {
-            $messages = iterator_to_array($messages, true);
-        } elseif (!is_array($messages)) {
-            throw new DomainException(sprintf(
-                '%s expects that $element->getMessages() will return an array or Traversable; received "%s"',
-                __METHOD__,
-                is_object($messages) ? get_class($messages) : gettype($messages)
-            ));
-        }
-
         if (!$messages) {
             return '';
         }
@@ -50,15 +33,17 @@ class FormElementErrors extends \Laminas\Form\View\Helper\FormElementErrors
             'aria-describedby' => $errorBlockId,
         ]);
 
-        $errorClass = $element->getOption(Form::ELEMENT_ERROR_CLASS) ?? '';
+        // Messages can echo the submitted value (e.g. %value%), so they are escaped after translation
+        $escapeHtml = $this->getEscapeHtmlHelper();
+        $errorClass = $escapeHtml((string) ($element->getOption(Form::ELEMENT_ERROR_CLASS) ?? ''));
 
         return sprintf(
             static::$errorTemplate,
             $this->createAttributesString([
                 'id' => $errorBlockId,
             ]),
-            implode('', array_map(static function (string $message) use ($errorClass) {
-                return sprintf("\n        <p class=\"%s\">%s</p>", $errorClass, $message);
+            implode('', array_map(static function ($message) use ($errorClass, $escapeHtml) {
+                return sprintf("\n        <p class=\"%s\">%s</p>", $errorClass, $escapeHtml((string) $message));
             }, $messages))
         );
     }

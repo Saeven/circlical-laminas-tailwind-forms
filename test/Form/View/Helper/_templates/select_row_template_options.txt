@@ -6,7 +6,7 @@
 </select>
     </div>
     <div id="location-errors">
-    <template x-for="(error) in errors['location']">
+    <template x-for="(error) in errors[&#039;location&#039;]">
         <p class="default-form-error" x-text="error"></p>
     </template>
 </div>

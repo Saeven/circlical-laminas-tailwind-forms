@@ -9,7 +9,7 @@
     </div>
   </div>
   <div id="backgroundColor-errors">
-    <template x-for="(error) in errors['backgroundColor']">
+    <template x-for="(error) in errors[&#039;backgroundColor&#039;]">
         <p class="default-form-error" x-text="error"></p>
     </template>
 </div>

@@ -26,7 +26,7 @@ class FormRow extends \Laminas\Form\View\Helper\FormRow
 {
     protected static string $alpineErrorTemplate = <<<ALPINE_ERROR_TEMPLATE
 <div id="{{NAME}}-errors">
-    <template x-for="(error) in {{ERROR_MODEL}}['{{NAME}}']">
+    <template x-for="(error) in {{ERROR_MODEL}}['{{NAME_JS}}']">
         <p class="{{ERROR-CLASS}}" x-text="error"></p>
     </template>
 </div>
@@ -121,18 +121,21 @@ COLOR_ELEMENT_TEMPLATE;
 
         $elementHelper = $this->getElementHelper();
         $elementErrorsHelper = $this->getElementErrorsHelper();
+        $escape = $this->getEscapeHtmlHelper();
         $elementErrors = null;
         $label = '';
         $helpBlock = '';
+        $name = (string) $element->getName();
 
         // Could move this into a custom helper to 'conform', but there's no need I don't think,
         // since element errors are always bound to structure under Alpine
         if ($element->getOption(Form::OPTION_ADD_ALPINEJS_MARKUP)) {
             if (!$element instanceof Button) {
                 $elementErrors = strtr(static::$alpineErrorTemplate, [
-                    '{{NAME}}' => $element->getName(),
-                    '{{ERROR-CLASS}}' => $element->getOption(Form::ELEMENT_ERROR_CLASS) ?? '',
-                    '{{ERROR_MODEL}}' => $element->getOption(Form::OPTION_ERROR_MODEL_NAME),
+                    '{{NAME}}' => $escape($name),
+                    '{{NAME_JS}}' => $escape(Form::escapeJsString($name)),
+                    '{{ERROR-CLASS}}' => $escape((string) ($element->getOption(Form::ELEMENT_ERROR_CLASS) ?? '')),
+                    '{{ERROR_MODEL}}' => $escape((string) $element->getOption(Form::OPTION_ERROR_MODEL_NAME)),
                 ]);
             }
         } elseif ($this->renderErrors) {
@@ -147,75 +150,34 @@ COLOR_ELEMENT_TEMPLATE;
         } elseif ($element instanceof Toggle) {
             $selectedTemplate = static::$toggleElementTemplate;
             $label = $this->renderLabel($element);
-            $element->setAttribute('aria-describedby', $element->getName() . '-description');
-            $extraTemplateParameters['{{TOGGLE_CLASS}}'] = $element->getAttribute('class');
-            $extraTemplateParameters['{{NAME}}'] = $element->getName();
-            $extraTemplateParameters['{{ID}}'] = $element->getAttribute('id') ?? $element->getName();
-            $extraTemplateParameters['{{MODEL}}'] = $element->getAttribute('x-model');
-            if ($helpBlockText = $element->getOption(Form::OPTION_HELP_BLOCK)) {
-                $helpBlock = sprintf(
-                    '<span id="%s-description" class="%s">%s</span>',
-                    $element->getName(),
-                    $element->getOption(Form::ELEMENT_HELP_BLOCK_CLASS),
-                    $helpBlockText
-                );
-            }
+            $element->setAttribute('aria-describedby', $name . '-description');
+            $extraTemplateParameters['{{TOGGLE_CLASS}}'] = $escape((string) $element->getAttribute('class'));
+            $extraTemplateParameters['{{NAME}}'] = $escape($name);
+            $extraTemplateParameters['{{ID}}'] = $escape((string) ($element->getAttribute('id') ?? $name));
+            $extraTemplateParameters['{{MODEL}}'] = $escape((string) $element->getAttribute('x-model'));
+            $helpBlock = $this->renderHelpBlock($element, 'span', true);
         } elseif ($element instanceof Radio) {
             // Note that radio extends checkbox
             $selectedTemplate = static::$radioElementTemplate;
             $label = $this->renderLabel($element);
             $extraTemplateParameters['{{HELP_BLOCK_TEXT}}'] = $element->getOption(Form::OPTION_RADIO_LEGEND) ?? '';
-            if ($helpBlockText = $element->getOption(Form::OPTION_HELP_BLOCK)) {
-                $helpBlock = sprintf(
-                    '<p id="%s-description" class="%s">%s</p>',
-                    $element->getName(),
-                    $element->getOption(Form::ELEMENT_HELP_BLOCK_CLASS),
-                    $helpBlockText
-                );
-            }
+            $helpBlock = $this->renderHelpBlock($element, 'p', true);
         } elseif ($element instanceof Checkbox) {
             // checkbox gets handled a bit differently, because the element helpers don't
             // get any notion of label helpers which carry into translation and so forth.
             // It's an expensive chain to recreate, so we reassemble the object herein instead.
             $selectedTemplate = static::$checkboxElementTemplate;
             $label = $this->renderLabel($element);
-            $element->setAttribute('aria-describedby', $element->getName() . '-description');
-
-            if ($helpBlockText = $element->getOption(Form::OPTION_HELP_BLOCK)) {
-                $helpBlock = sprintf(
-                    '<p id="%s-description" class="%s">%s</p>',
-                    $element->getName(),
-                    $element->getOption(Form::ELEMENT_HELP_BLOCK_CLASS),
-                    $helpBlockText
-                );
-            }
+            $element->setAttribute('aria-describedby', $name . '-description');
+            $helpBlock = $this->renderHelpBlock($element, 'p', true);
         } elseif ($element instanceof Color) {
             $selectedTemplate = static::$colorElementTemplate;
             $label = $this->renderLabel($element);
-            $element->setAttribute('aria-describedby', $element->getName() . '-description');
-            $extraTemplateParameters['{{TOGGLE_CLASS}}'] = $element->getAttribute('class');
-            $extraTemplateParameters['{{NAME}}'] = $element->getName();
-            $extraTemplateParameters['{{ID}}'] = $element->getAttribute('id') ?? $element->getName();
-            $extraTemplateParameters['{{MODEL}}'] = $element->getAttribute('x-model');
-
-            if ($helpBlockText = $element->getOption(Form::OPTION_HELP_BLOCK)) {
-                $helpBlock = sprintf(
-                    '<span id="%s-description" class="%s">%s</span>',
-                    $element->getName(),
-                    $element->getOption(Form::ELEMENT_HELP_BLOCK_CLASS),
-                    $helpBlockText
-                );
-            }
+            $element->setAttribute('aria-describedby', $name . '-description');
+            $helpBlock = $this->renderHelpBlock($element, 'span', true);
         } else {
             $label = $this->renderLabel($element);
-
-            if ($helpBlockText = $element->getOption(Form::OPTION_HELP_BLOCK)) {
-                $helpBlock = sprintf(
-                    '<p class="%s">%s</p>',
-                    $element->getOption(Form::ELEMENT_HELP_BLOCK_CLASS),
-                    $helpBlockText
-                );
-            }
+            $helpBlock = $this->renderHelpBlock($element, 'p', false);
         }
 
         $rendered = strtr(
@@ -233,6 +195,28 @@ COLOR_ELEMENT_TEMPLATE;
         );
 
         return preg_replace('/^\h*\v+/m', '', $rendered);
+    }
+
+    /**
+     * Help block text is developer-authored and may contain HTML; only the generated id and class are escaped.
+     */
+    private function renderHelpBlock(ElementInterface $element, string $tag, bool $withId): string
+    {
+        $helpBlockText = $element->getOption(Form::OPTION_HELP_BLOCK);
+        if (!$helpBlockText) {
+            return '';
+        }
+
+        $escape = $this->getEscapeHtmlHelper();
+        $id = $withId ? sprintf(' id="%s-description"', $escape((string) $element->getName())) : '';
+
+        return sprintf(
+            '<%1$s%2$s class="%3$s">%4$s</%1$s>',
+            $tag,
+            $id,
+            $escape((string) $element->getOption(Form::ELEMENT_HELP_BLOCK_CLASS)),
+            $helpBlockText
+        );
     }
 
     protected function renderLabel(ElementInterface $element): ?string
@@ -270,10 +254,8 @@ COLOR_ELEMENT_TEMPLATE;
         foreach ($attributes as $key => $value) {
             $key = strtolower($key);
 
-            // @todo Escape event attributes like AbstractHtmlElement view helper does in htmlAttribs ??
             try {
-                $escapedAttribute = $escapeAttr($value);
-                $strings[] = sprintf('%s="%s"', $escape($key), $value);
+                $strings[] = sprintf('%s="%s"', $escape($key), $escapeAttr($value));
             } catch (EscaperException $x) {
                 // If an escaper exception happens, escape only the key, and use a blank value.
                 $strings[] = sprintf('%s=""', $escape($key));
