@@ -47,7 +47,7 @@ class FormRowEscapingTest extends HelperTestCase
 
         self::assertStringNotContainsString('"onmouseover', $markup);
         self::assertStringContainsString('<div id="x&quot;onmouseover=&quot;alert(1)&#039;&lt;b&gt;-errors">', $markup);
-        self::assertStringContainsString('x-for="(error) in errors[&#039;x&quot;onmouseover=&quot;alert(1)\&#039;&lt;b&gt;&#039;]"', $markup);
+        self::assertStringContainsString('x-for="(error) in errors[\'x&quot;onmouseover=&quot;alert(1)\&#039;&lt;b&gt;\']"', $markup);
     }
 
     public function testEscapesJsStrings(): void

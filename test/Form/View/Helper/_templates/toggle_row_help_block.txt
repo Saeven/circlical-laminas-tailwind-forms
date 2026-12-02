@@ -14,7 +14,7 @@
         </div>
     </div>
     <div id="disable_email_notifications-errors">
-    <template x-for="(error) in errors[&#039;disable_email_notifications&#039;]">
+    <template x-for="(error) in errors['disable_email_notifications']">
         <p class="default-form-error" x-text="error"></p>
     </template>
 </div>

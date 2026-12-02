@@ -5,7 +5,7 @@
     </div>
     <p class="default-form-help-block">This is a help block.</p>
     <div id="comment-errors">
-    <template x-for="(error) in errors[&#039;comment&#039;]">
+    <template x-for="(error) in errors['comment']">
         <p class="default-form-error" x-text="error"></p>
     </template>
 </div>
