@@ -54,6 +54,16 @@ class FormRadioTest extends HelperTestCase
         self::assertStringContainsString('<div class="default-radio-group">', $markup);
     }
 
+    public function testMergesOptionLabelAttributesWithElementLabelAttributes(): void
+    {
+        $element = $this->element();
+        $element->setLabelAttributes(['data-global' => 'yes']);
+
+        $markup = $this->helper->render($element);
+
+        self::assertMatchesRegularExpression('/<label [^>]*data-global="yes"[^>]*data-label="team"/', $markup);
+    }
+
     public function testCanDisableLabelEscaping(): void
     {
         $element = $this->element();

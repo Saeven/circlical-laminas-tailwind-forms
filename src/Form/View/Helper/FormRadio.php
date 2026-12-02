@@ -114,9 +114,7 @@ class FormRadio extends LaminasFormRadio
                 $disabled = $optionSpec['disabled'];
             }
             if (isset($optionSpec['label_attributes'])) {
-                $labelAttributes = isset($labelAttributes)
-                    ? array_merge($labelAttributes, $optionSpec['label_attributes'])
-                    : $optionSpec['label_attributes'];
+                $labelAttributes = array_merge($labelAttributes ?? [], $optionSpec['label_attributes']);
             }
             if (isset($optionSpec['attributes'])) {
                 $inputAttributes = array_merge($inputAttributes, $optionSpec['attributes']);
