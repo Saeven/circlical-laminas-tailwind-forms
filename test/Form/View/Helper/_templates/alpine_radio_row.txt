@@ -15,7 +15,7 @@
         </div>
     </fieldset>
     <div id="sso_type-errors">
-    <template x-for="(error) in errors['sso_type']">
+    <template x-for="(error) in errors[&#039;sso_type&#039;]">
         <p class="default-form-error" x-text="error"></p>
     </template>
 </div>

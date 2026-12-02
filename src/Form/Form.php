@@ -16,6 +16,7 @@ use Laminas\Form\Element\Textarea;
 use Laminas\Form\ElementInterface;
 use Traversable;
 
+use function addcslashes;
 use function is_array;
 use function is_string;
 use function sprintf;
@@ -152,10 +153,10 @@ class Form extends \Laminas\Form\Form
                     if ($elementOrFieldset instanceof Toggle) {
                         $elementOrFieldset->setAttribute(
                             'x-bind:class',
-                            sprintf("{'error': %s['%s'].length > 0, 'active': %s}", $this->errorModelName, $elementOrFieldset->getName(), $modelValue)
+                            sprintf("{'error': %s['%s'].length > 0, 'active': %s}", $this->errorModelName, self::escapeJsString((string) $elementOrFieldset->getName()), $modelValue)
                         );
                     } else {
-                        $elementOrFieldset->setAttribute('x-bind:class', sprintf("{'error': %s['%s'].length > 0}", $this->errorModelName, $elementOrFieldset->getName()));
+                        $elementOrFieldset->setAttribute('x-bind:class', sprintf("{'error': %s['%s'].length > 0}", $this->errorModelName, self::escapeJsString((string) $elementOrFieldset->getName())));
                     }
                 }
             }
@@ -206,6 +207,14 @@ class Form extends \Laminas\Form\Form
             return $name;
         }
 
-        return sprintf("%s['%s']", $this->dataModelName, $element->getName());
+        return sprintf("%s['%s']", $this->dataModelName, self::escapeJsString((string) $element->getName()));
+    }
+
+    /**
+     * Escapes a value for use inside a single-quoted JavaScript string, such as errors['name'].
+     */
+    public static function escapeJsString(string $value): string
+    {
+        return addcslashes($value, "\\'\n\r");
     }
 }

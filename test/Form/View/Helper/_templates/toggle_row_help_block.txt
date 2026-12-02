@@ -4,8 +4,8 @@
             name="disable_email_notifications"
             id="disable_email_notifications"
             x-bind:class="&#x7B;&#x27;error&#x27;&#x3A;&#x20;errors&#x5B;&#x27;disable_email_notifications&#x27;&#x5D;.length&#x20;&gt;&#x20;0,&#x20;&#x27;active&#x27;&#x3A;&#x20;data&#x5B;&#x27;disable_email_notifications&#x27;&#x5D;&#x7D;"
-            x-model.number="data['disable_email_notifications']" x-on:click="data['disable_email_notifications'] = !data['disable_email_notifications'] | 0"
-            type="button" class="default-form-toggle" role="switch" :aria-checked="data['disable_email_notifications']">
+            x-model.number="data[&#039;disable_email_notifications&#039;]" x-on:click="data[&#039;disable_email_notifications&#039;] = !data[&#039;disable_email_notifications&#039;] | 0"
+            type="button" class="default-form-toggle" role="switch" :aria-checked="data[&#039;disable_email_notifications&#039;]">
             <span aria-hidden="true" class="toggle-control"></span>
         </button>
         <div class="ml-3">
@@ -14,7 +14,7 @@
         </div>
     </div>
     <div id="disable_email_notifications-errors">
-    <template x-for="(error) in errors['disable_email_notifications']">
+    <template x-for="(error) in errors[&#039;disable_email_notifications&#039;]">
         <p class="default-form-error" x-text="error"></p>
     </template>
 </div>
