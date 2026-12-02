@@ -270,10 +270,8 @@ COLOR_ELEMENT_TEMPLATE;
         foreach ($attributes as $key => $value) {
             $key = strtolower($key);
 
-            // @todo Escape event attributes like AbstractHtmlElement view helper does in htmlAttribs ??
             try {
-                $escapedAttribute = $escapeAttr($value);
-                $strings[] = sprintf('%s="%s"', $escape($key), $value);
+                $strings[] = sprintf('%s="%s"', $escape($key), $escapeAttr($value));
             } catch (EscaperException $x) {
                 // If an escaper exception happens, escape only the key, and use a blank value.
                 $strings[] = sprintf('%s=""', $escape($key));

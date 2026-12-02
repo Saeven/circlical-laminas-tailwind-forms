@@ -3,7 +3,7 @@
         <button
             name="disable_email_notifications"
             id="disable_email_notifications"
-            x-bind:class="{'error': errors['disable_email_notifications'].length > 0, 'active': data['disable_email_notifications']}"
+            x-bind:class="&#x7B;&#x27;error&#x27;&#x3A;&#x20;errors&#x5B;&#x27;disable_email_notifications&#x27;&#x5D;.length&#x20;&gt;&#x20;0,&#x20;&#x27;active&#x27;&#x3A;&#x20;data&#x5B;&#x27;disable_email_notifications&#x27;&#x5D;&#x7D;"
             x-model.number="data['disable_email_notifications']" x-on:click="data['disable_email_notifications'] = !data['disable_email_notifications'] | 0"
             type="button" class="default-form-toggle" role="switch" :aria-checked="data['disable_email_notifications']">
             <span aria-hidden="true" class="toggle-control"></span>

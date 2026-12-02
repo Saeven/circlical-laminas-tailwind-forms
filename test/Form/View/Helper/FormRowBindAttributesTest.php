@@ -14,4 +14,14 @@ class FormRowBindAttributesTest extends HelperTestCase
 
         self::assertSame('x-bind:title="" x-bind:disabled="model.locked"', $markup);
     }
+
+    public function testEscapesBindAttributeValues(): void
+    {
+        $markup = $this->helper('formRow')->createBindAttributesString([
+            'x-bind:title' => '" onclick="alert(1)',
+        ]);
+
+        self::assertStringStartsWith('x-bind:title="&quot;', $markup);
+        self::assertStringNotContainsString('" onclick', $markup);
+    }
 }
