@@ -4,7 +4,9 @@ namespace Circlical\TailwindFormsTest\Form\View\Helper;
 
 use Circlical\TailwindForms\Form\Form;
 use Circlical\TailwindForms\Form\View\Helper\FormElementErrors;
+use Circlical\TailwindFormsTest\Bootstrap;
 use Laminas\Form\Element;
+use Laminas\Validator\GpsPoint;
 
 class FormElementErrorsTest extends HelperTestCase
 {
@@ -52,5 +54,45 @@ class FormElementErrorsTest extends HelperTestCase
 
         self::assertStringContainsString('<p class="error">translated:Value is required</p>', $markup);
         self::assertStringContainsString('<p class="error">translated:Too short</p>', $markup);
+    }
+
+    public function testEscapesMessagesThatEchoTheSubmittedValue(): void
+    {
+        $element = new Element\Text('location');
+        $element->setAttribute('id', 'location');
+        $element->setMessages(['outOfBounds' => '<img src=x onerror=alert(1)> is out of Bounds.']);
+
+        $markup = $this->helper->render($element);
+
+        self::assertStringNotContainsString('<img', $markup);
+        self::assertStringContainsString('&lt;img src=x onerror=alert(1)&gt; is out of Bounds.', $markup);
+    }
+
+    public function testEscapesMessagesAfterTranslation(): void
+    {
+        $this->helper->setTranslator($this->translator());
+        $element = new Element\Text('location');
+        $element->setMessages(['outOfBounds' => '<script>alert(1)</script>']);
+
+        $markup = $this->helper->render($element);
+
+        self::assertStringContainsString('translated:&lt;script&gt;alert(1)&lt;/script&gt;', $markup);
+    }
+
+    public function testRendersAFailedGpsPointSubmissionSafely(): void
+    {
+        $form = Bootstrap::getServiceManager()->get('FormElementManager')->get(Form::class, ['theme' => 'default']);
+        $form->add(['name' => 'location', 'type' => Element\Text::class, 'attributes' => ['id' => 'location']]);
+        $form->getInputFilter()->add([
+            'name' => 'location',
+            'validators' => [['name' => GpsPoint::class]],
+        ]);
+        $form->setData(['location' => '<img src=x onerror=alert(1)>']);
+
+        self::assertFalse($form->isValid());
+        $markup = $this->helper->render($form->get('location'));
+
+        self::assertStringNotContainsString('<img', $markup);
+        self::assertStringContainsString('&lt;img', $markup);
     }
 }

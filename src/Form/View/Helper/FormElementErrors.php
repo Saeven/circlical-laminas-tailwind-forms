@@ -33,15 +33,17 @@ class FormElementErrors extends \Laminas\Form\View\Helper\FormElementErrors
             'aria-describedby' => $errorBlockId,
         ]);
 
-        $errorClass = $element->getOption(Form::ELEMENT_ERROR_CLASS) ?? '';
+        // Messages can echo the submitted value (e.g. %value%), so they are escaped after translation
+        $escapeHtml = $this->getEscapeHtmlHelper();
+        $errorClass = $escapeHtml((string) ($element->getOption(Form::ELEMENT_ERROR_CLASS) ?? ''));
 
         return sprintf(
             static::$errorTemplate,
             $this->createAttributesString([
                 'id' => $errorBlockId,
             ]),
-            implode('', array_map(static function (string $message) use ($errorClass) {
-                return sprintf("\n        <p class=\"%s\">%s</p>", $errorClass, $message);
+            implode('', array_map(static function ($message) use ($errorClass, $escapeHtml) {
+                return sprintf("\n        <p class=\"%s\">%s</p>", $errorClass, $escapeHtml((string) $message));
             }, $messages))
         );
     }
