@@ -28,7 +28,7 @@ class FormSelectTest extends HelperTestCase
         $markup = $this->helper->render($element);
 
         self::assertMatchesRegularExpression('/^<input [^>]*type="hidden"[^>]*value="none"/', $markup);
-        self::assertStringContainsString('name="tags[]"', $markup);
+        self::assertStringContainsString('name="tags&#x5B;&#x5D;"', $markup);
         self::assertStringContainsString('<option value="b">B</option>', $markup);
     }
 
